@@ -1,6 +1,10 @@
 # Movie Watchlist
 
+[Search for a film](https://letssearchmovies.netlify.app/)
+
 Search by title, compare films and keep a shortlist for later. The watchlist stays in the same browser between visits.
+
+![Movie Watchlist showing search results for Interstellar](movie-watchlist.jpg)
 
 ## How it works
 

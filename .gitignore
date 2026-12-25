@@ -3,3 +3,8 @@
 apikey.js
 node_modules
 
+
+
+watchlist-public/
+generated-functions/
+.netlify/

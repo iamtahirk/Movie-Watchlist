@@ -21,19 +21,18 @@ git clone https://github.com/iamtahirk/Movie-Watchlist.git
 cd Movie-Watchlist
 ```
 
-[Request an OMDb API key](https://www.omdbapi.com/apikey.aspx), then create `js/apikey.js` with a default export.
-
-```js
-export default 'YOUR_OMDB_API_KEY'
-```
-
-Start a local server with Node.js installed.
+Use Node.js 22 or newer. [Request an OMDb key](https://www.omdbapi.com/apikey.aspx) and put it in an untracked local `.env` file as `OMDB_API_KEY=your_key`. Never put it in a browser script.
 
 ```sh
-npx serve .
+node build.mjs
+npx netlify-cli dev
 ```
 
-Open the local URL printed in the terminal. The key file is ignored by Git, but anything served to the browser is visible to visitors. Keep the key on the server for public deployments.
+Open the local URL printed by Netlify Dev. The build regenerates `watchlist-public/` and `generated-functions/`. Keep your source files outside these output folders.
+
+## Deployment
+
+Set `OMDB_API_KEY` in the Netlify project with Functions access. The browser calls `/api/movies` with a title or IMDb ID. The function validates the request, contacts OMDb and returns only the fields the UI needs. Successful responses can be cached for five minutes in the browser and one day at the CDN. The endpoint limits each IP to 60 requests per minute. A title search may request up to ten additional film records.
 
 **Built with** HTML, CSS, JavaScript modules, Fetch and the Web Storage API.
 

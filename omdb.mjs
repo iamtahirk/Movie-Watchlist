@@ -17,16 +17,30 @@ export default async function handler(request) {
   if (field === 'i' ? !validId(value) :
       field !== 's' || !value || value.length > 100 || /[\x00-\x1F]/.test(value)) return error(400);
 
-  const key = process.env.OMDB_API_KEY;
+  // Accept the legacy export wrapper used by older static builds, if present.
+  const setting = process.env.OMDB_API_KEY?.trim() || '';
+  const key = setting.match(/^(?:export\s+default\s+)?['"]([a-zA-Z0-9]+)['"];?$/)?.[1] || setting;
   if (!key) return error(503);
+  if (!/^[a-z0-9]+$/i.test(key)) {
+    console.warn('OMDb configuration format error');
+    return error(503);
+  }
   const url = new URL('https://www.omdbapi.com/');
   url.searchParams.set(field, value);
   url.searchParams.set('apikey', key);
   try {
     const response = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(7000) });
-    if (!response.ok) return error(502);
+    if (!response.ok) {
+      console.warn('OMDb HTTP status', response.status);
+      return error(502);
+    }
     const data = await response.json();
-    if (data.Response !== 'True') return error(data.Error === 'Movie not found!' ? 404 : 502);
+    if (data.Response !== 'True') {
+      if (data.Error === 'Movie not found!') return error(404);
+      console.warn(/limit/i.test(data.Error) ? 'OMDb quota reached' :
+        /key/i.test(data.Error) ? 'OMDb authentication error' : 'OMDb rejected query');
+      return error(502);
+    }
     let result;
     if (field === 's') {
       result = { ids: data.Search.map(movie => movie.imdbID).filter(validId).slice(0, 10) };
@@ -42,7 +56,9 @@ export default async function handler(request) {
       'Netlify-CDN-Cache-Control': 'public, s-maxage=86400',
       'Netlify-Vary': 'query=s|i'
     } });
-  } catch {
+  } catch (failure) {
+    console.warn(failure.name === 'TimeoutError' ? 'OMDb timeout' :
+      failure.name === 'SyntaxError' ? 'OMDb invalid response' : 'OMDb connection failed');
     // Do not forward upstream URLs, credentials or exceptions.
     return error(502);
   }

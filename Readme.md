@@ -1,11 +1,38 @@
 # Movie Watchlist
 
-##### Add movies to your watchlist.
+Search by title, compare films and keep a shortlist for later. The watchlist stays in the same browser between visits.
 
-Add movies to your watchlist which are fetched using [OMDB API](https://www.omdbapi.com/).
+## How it works
 
-You can easily add any movie to your watchlist which will be stored in local storage.
+- Search results show the poster, IMDb rating, running time, genre and plot when available.
+- Add a film from the results, then open **My Watchlist** to see or remove saved titles.
+- The app stores IMDb IDs in `localStorage` and fetches film details from [OMDb](https://www.omdbapi.com/) when you revisit the list. Clearing site data removes the list.
 
-Tried to make the code dry, but there is always room for improvement and I'm just starting up. 
+## Run locally
 
-Really enjoyed this fun solo project which was suggested by [Bob Ziroll](https://github.com/bobziroll) from scrimba's [Front-end Developer Career Path](https://scrimba.com/learn/frontend).
+Clone the project and open its folder.
+
+```sh
+git clone https://github.com/iamtahirk/Movie-Watchlist.git
+cd Movie-Watchlist
+```
+
+[Request an OMDb API key](https://www.omdbapi.com/apikey.aspx), then create `js/apikey.js` with a default export.
+
+```js
+export default 'YOUR_OMDB_API_KEY'
+```
+
+Start a local server with Node.js installed.
+
+```sh
+npx serve .
+```
+
+Open the local URL printed in the terminal. The key file is ignored by Git, but anything served to the browser is visible to visitors. Keep the key on the server for public deployments.
+
+**Built with** HTML, CSS, JavaScript modules, Fetch and the Web Storage API.
+
+## Credits
+
+A solo project from the [Scrimba Frontend Developer Career Path](https://scrimba.com/learn/frontend), suggested by [Bob Ziroll](https://github.com/bobziroll).
